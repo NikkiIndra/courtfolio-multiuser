@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-archivo: "Archivo";
+  --font-space-grotesk: "Space Grotesk";
   --pg-bg: #f5f5f5;
   --pg-surface: #ffffff;
   --pg-surface-alt: #f8f8f8;
