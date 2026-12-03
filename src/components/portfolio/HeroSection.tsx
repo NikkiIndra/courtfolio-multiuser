@@ -22,38 +22,50 @@ export function HeroSection({ profile }: HeroSectionProps) {
 
   const videoSrc = profile.heroVideoUrl?.trim();
   const isLocalCourtLoop = videoSrc === "/media/court-loop.webm";
+  const cvHref = profile.cvUrl?.trim() || "/cv/nikki-indra-syaputra-iot.pdf";
+  const isDirectCvFile = cvHref.startsWith("/") || cvHref.startsWith("http") || cvHref.startsWith("data:");
 
   return (
-    <section id="top" className="bg-[#F5F5F5] pt-10 pb-14 sm:pt-14 sm:pb-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Editorial Title Block */}
+    <section id="top" className="bg-[var(--pg-bg)] pt-8 pb-12 text-[var(--pg-ink)] sm:pt-14 sm:pb-20">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#737373]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--pg-muted)]">
             {profile.heroKicker}
           </p>
 
-          <h1 className="mx-auto mt-3 max-w-4xl font-display text-4xl font-bold uppercase tracking-tight text-[#1A1A1A] sm:text-6xl lg:text-[4.25rem]">
+          <h1 className="mx-auto mt-3 max-w-4xl font-display text-[2.15rem] font-bold uppercase leading-[1.06] tracking-tight sm:text-6xl lg:text-[4.25rem]">
             {profile.fullName}
           </h1>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-[#525252] sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed font-medium text-[var(--pg-muted)] sm:text-base">
             {profile.headline}
           </p>
 
-          {/* Clean Profile Photo / Avatar Badge + Quick Action CTAs */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <div className="inline-flex items-center gap-3 rounded-full border border-[#E5E5E5] bg-white py-1.5 pl-2 pr-4 shadow-2xs">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F172A] font-display text-xs font-bold text-white ring-2 ring-[#FAEE78]">
-                {profile.brandMark}
-              </span>
-              <div className="text-left leading-tight">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {profile.availabilityLabel}
+            <div className="inline-flex max-w-full items-center gap-3 rounded-full border border-[var(--pg-border)] bg-[var(--pg-surface)] py-1.5 pl-2 pr-4 shadow-2xs">
+              {profile.avatarUrl ? (
+                <img
+                  src={profile.avatarUrl}
+                  alt={profile.fullName}
+                  className="h-9 w-9 shrink-0 rounded-full object-cover ring-2"
+                  style={{ ["--tw-ring-color" as string]: profile.accentColor }}
+                />
+              ) : (
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F172A] font-display text-xs font-bold text-white ring-2"
+                  style={{ ["--tw-ring-color" as string]: profile.accentColor }}
+                >
+                  {profile.brandMark}
                 </span>
-                <span className="flex items-center gap-1 text-[11px] text-[#737373]">
-                  <MapPin className="h-3 w-3" />
-                  {profile.location}
+              )}
+              <div className="min-w-0 text-left leading-tight">
+                <span className="flex items-center gap-1.5 truncate text-xs font-semibold text-[var(--pg-ink)]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                  <span className="truncate">{profile.availabilityLabel}</span>
+                </span>
+                <span className="flex items-center gap-1 text-[11px] text-[var(--pg-muted)]">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span>{profile.location}</span>
                 </span>
               </div>
             </div>
@@ -62,26 +74,40 @@ export function HeroSection({ profile }: HeroSectionProps) {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 print:hidden">
             <a
               href="#karya"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#1A1A1A] px-5 py-2.5 text-xs font-semibold text-white transition-opacity duration-200 hover:opacity-85"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--pg-ink)] px-5 py-2.5 text-xs font-semibold text-[var(--pg-bg)] transition-opacity duration-200 hover:opacity-85"
             >
               <span>{profile.ctaPrimaryText || "Lihat Karya"}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
 
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#D4D4D4] bg-white px-5 py-2.5 text-xs font-semibold text-[#1A1A1A] transition-colors duration-200 hover:border-[#1A1A1A]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>{profile.ctaSecondaryText || "Unduh CV"}</span>
-            </button>
+            {isDirectCvFile ? (
+              <a
+                href={cvHref}
+                download
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--pg-border)] bg-[var(--pg-surface)] px-5 py-2.5 text-xs font-semibold text-[var(--pg-ink)] transition-colors duration-200"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{profile.ctaSecondaryText || "Unduh CV"}</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--pg-border)] bg-[var(--pg-surface)] px-5 py-2.5 text-xs font-semibold text-[var(--pg-ink)] transition-colors duration-200"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{profile.ctaSecondaryText || "Unduh CV"}</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Framed Dark Showcase Stage with Lightweight Looping Video */}
-        <div className="relative mt-10 overflow-hidden rounded-2xl border border-[#E5E5E5] bg-[#0F172A] shadow-2xl print:hidden">
-          <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
+        <div
+          className="relative mt-8 overflow-hidden rounded-2xl border border-[var(--pg-border)] shadow-2xl sm:mt-10 print:hidden"
+          style={{ backgroundColor: profile.courtBlueColor || "#0F172A" }}
+        >
+          <div className="relative aspect-[4/3] w-full sm:aspect-[16/9]">
             {!reducedMotion && videoSrc ? (
               <video
                 key={videoSrc}
@@ -110,24 +136,27 @@ export function HeroSection({ profile }: HeroSectionProps) {
             )}
 
             <div className="editorial-grid-lines absolute inset-0 opacity-60" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#0F172A]/45 to-[#090D16]/60" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#0F172A]/40 to-[#090D16]/55" />
 
-            <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 py-4 text-[11px] font-medium uppercase tracking-widest text-white/75 sm:px-8 sm:py-6">
-              <span>{profile.location}</span>
-              <span className="font-display text-sm font-bold tracking-[0.2em] text-white">
+            <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 py-3 text-[10px] font-medium uppercase tracking-widest text-white/80 sm:px-8 sm:py-6 sm:text-[11px]">
+              <span className="truncate">{profile.location}</span>
+              <span className="font-display text-xs font-bold tracking-[0.2em] text-white sm:text-sm">
                 {profile.brandMark} STUDIO
               </span>
-              <span>
+              <span className="hidden sm:inline">
                 {profile.statYears} EXP · {profile.statProjects} PROYEK
               </span>
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-end sm:p-10">
+            <div className="absolute inset-x-0 bottom-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-10">
               <div className="max-w-2xl">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FAEE78]">
-                  Ringkasan Fokus &amp; Karya
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-[0.2em] sm:text-[11px]"
+                  style={{ color: profile.accentColor || "#FAEE78" }}
+                >
+                  Dokumentasi &amp; Karya Pilihan
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold leading-tight text-white sm:text-4xl">
+                <h2 className="mt-1.5 font-display text-xl font-bold leading-snug text-white sm:mt-2 sm:text-4xl">
                   {profile.heroTitle}
                 </h2>
               </div>
@@ -144,8 +173,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Centered Editorial Lead Statement Below Frame */}
-        <p className="mx-auto mt-10 max-w-3xl text-center font-display text-lg font-normal leading-relaxed text-[#222222] sm:text-2xl">
+        <p className="mx-auto mt-8 max-w-3xl text-center font-display text-base font-normal leading-relaxed text-[var(--pg-ink)] sm:mt-10 sm:text-2xl">
           {profile.heroSubtitle}
         </p>
       </div>

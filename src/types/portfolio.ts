@@ -1,3 +1,29 @@
+export interface SkillGroupItem {
+  title: string;
+  targetRole: string;
+  items: string[];
+}
+
+export interface ExperienceItem {
+  role: string;
+  org: string;
+  period: string;
+  points: string[];
+}
+
+export interface EducationItem {
+  school: string;
+  degree: string;
+  period: string;
+  highlight: string;
+}
+
+export interface TestimonialItem {
+  quote: string;
+  author: string;
+  context: string;
+}
+
 export interface PortfolioProfile {
   id: string;
   userId: string;
@@ -16,14 +42,25 @@ export interface PortfolioProfile {
   ctaSecondaryText: string;
   heroVideoUrl: string;
   heroPosterUrl: string;
+  avatarUrl?: string;
+  themeMode: "light" | "dark";
   accentColor: string;
   courtBlueColor: string;
+  textColor?: string;
   socialGithub: string;
   socialLinkedin: string;
   socialInstagram: string;
   socialWebsite: string;
   whatsappNumber?: string;
   cvUrl?: string;
+  aboutApproachTitle?: string;
+  aboutApproachBody?: string;
+  aboutValueTitle?: string;
+  aboutValueBody?: string;
+  skillsGroups?: SkillGroupItem[];
+  experiences?: ExperienceItem[];
+  education?: EducationItem[];
+  testimonials?: TestimonialItem[];
   approvalStatus: "pending" | "approved" | "rejected";
   isAdmin: boolean;
   statYears: string;

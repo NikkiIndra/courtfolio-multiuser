@@ -43,8 +43,31 @@ export function ProjectManager({ projects, onRefresh }: ProjectManagerProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ProjectUpsertInput>(EMPTY_FORM);
   const [tagsText, setTagsText] = useState("Next.js, GSAP, Tailwind");
+  const [uploadingImg, setUploadingImg] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function handleCoverUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadingImg(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload-image", {
+        method: "POST",
+        body: fd,
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error || "Upload gagal.");
+      setForm((prev) => ({ ...prev, imageUrl: data.url! }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload gambar gagal.");
+    } finally {
+      setUploadingImg(false);
+    }
+  }
 
   function openCreate() {
     setEditingId(null);
@@ -294,8 +317,15 @@ export function ProjectManager({ projects, onRefresh }: ProjectManagerProps) {
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Cover Image URL or Preset
+                Cover Image (Upload, URL, atau Preset)
               </label>
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploadingImg}
+                onChange={handleCoverUpload}
+                className="mb-2 w-full cursor-pointer text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#1A1A1A] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white"
+              />
               <div className="flex gap-2">
                 <input
                   type="text"

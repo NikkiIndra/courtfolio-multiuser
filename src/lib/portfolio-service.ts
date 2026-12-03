@@ -28,9 +28,21 @@ import {
 import { DEFAULT_PROFILES } from "@/lib/seed-data";
 
 export const SUPABASE_TOKEN_COOKIE = "courtfolio_sb_token";
-const ADMIN_EMAIL = (
-  process.env.ADMIN_NOTIFY_EMAIL || "nikkiindrasyaputra@gmail.com"
-).toLowerCase();
+const ADMIN_EMAILS = new Set(
+  [
+    "nikkiindrasyaputra@gmail.com",
+    "nkgit1616@gmail.com",
+    process.env.ADMIN_NOTIFY_EMAIL || "",
+  ]
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+const PRIMARY_ADMIN_EMAIL =
+  process.env.ADMIN_NOTIFY_EMAIL || "nikkiindrasyaputra@gmail.com";
+
+function isAdminEmail(email: string): boolean {
+  return ADMIN_EMAILS.has(email.trim().toLowerCase());
+}
 
 function mapDbProfile(row: Record<string, unknown>): PortfolioProfile {
   return {
@@ -51,14 +63,18 @@ function mapDbProfile(row: Record<string, unknown>): PortfolioProfile {
     ctaSecondaryText: String(row.cta_secondary_text ?? "Contact"),
     heroVideoUrl: String(row.hero_video_url ?? "/media/court-loop.webm"),
     heroPosterUrl: String(row.hero_poster_url ?? "/media/court-poster.svg"),
-    accentColor: String(row.accent_color ?? "#FACC15"),
-    courtBlueColor: String(row.court_blue_color ?? "#0B3B8C"),
+    avatarUrl: String(row.avatar_url ?? ""),
+    themeMode: row.theme_mode === "dark" ? "dark" : "light",
+    accentColor: String(row.accent_color ?? "#FAEE78"),
+    courtBlueColor: String(row.court_blue_color ?? "#0F172A"),
+    textColor: String(row.text_color ?? "#1A1A1A"),
     socialGithub: String(row.social_github ?? ""),
     socialLinkedin: String(row.social_linkedin ?? ""),
     socialInstagram: String(row.social_instagram ?? ""),
     socialWebsite: String(row.social_website ?? ""),
     whatsappNumber: String(row.whatsapp_number ?? "6287744404493"),
     cvUrl: String(row.cv_url ?? "#pengalaman"),
+    ...((row.custom_sections as Record<string, unknown>) ?? {}),
     statYears: String(row.stat_years ?? "04+"),
     statProjects: String(row.stat_projects ?? "12"),
     statFocus: String(row.stat_focus ?? "99"),
@@ -67,8 +83,7 @@ function mapDbProfile(row: Record<string, unknown>): PortfolioProfile {
         ? row.approval_status
         : "approved",
     isAdmin:
-      Boolean(row.is_admin) ||
-      String(row.email ?? "").toLowerCase() === ADMIN_EMAIL,
+      Boolean(row.is_admin) || isAdminEmail(String(row.email ?? "")),
     isFeatured: Boolean(row.is_featured),
     updatedAt: String(row.updated_at ?? new Date().toISOString()),
   };
@@ -114,9 +129,29 @@ function toDbProfilePatch(patch: ProfileUpdateInput): Record<string, unknown> {
   if (patch.heroVideoUrl !== undefined) map.hero_video_url = patch.heroVideoUrl;
   if (patch.heroPosterUrl !== undefined)
     map.hero_poster_url = patch.heroPosterUrl;
+  if (patch.avatarUrl !== undefined) map.avatar_url = patch.avatarUrl;
+  if (patch.themeMode !== undefined) map.theme_mode = patch.themeMode;
   if (patch.accentColor !== undefined) map.accent_color = patch.accentColor;
   if (patch.courtBlueColor !== undefined)
     map.court_blue_color = patch.courtBlueColor;
+  if (patch.textColor !== undefined) map.text_color = patch.textColor;
+  if (patch.whatsappNumber !== undefined)
+    map.whatsapp_number = patch.whatsappNumber;
+  if (patch.cvUrl !== undefined) map.cv_url = patch.cvUrl;
+  const custom: Record<string, unknown> = {};
+  if (patch.aboutApproachTitle !== undefined)
+    custom.aboutApproachTitle = patch.aboutApproachTitle;
+  if (patch.aboutApproachBody !== undefined)
+    custom.aboutApproachBody = patch.aboutApproachBody;
+  if (patch.aboutValueTitle !== undefined)
+    custom.aboutValueTitle = patch.aboutValueTitle;
+  if (patch.aboutValueBody !== undefined)
+    custom.aboutValueBody = patch.aboutValueBody;
+  if (patch.skillsGroups !== undefined) custom.skillsGroups = patch.skillsGroups;
+  if (patch.experiences !== undefined) custom.experiences = patch.experiences;
+  if (patch.education !== undefined) custom.education = patch.education;
+  if (patch.testimonials !== undefined) custom.testimonials = patch.testimonials;
+  if (Object.keys(custom).length > 0) map.custom_sections = custom;
   if (patch.socialGithub !== undefined) map.social_github = patch.socialGithub;
   if (patch.socialLinkedin !== undefined)
     map.social_linkedin = patch.socialLinkedin;
@@ -212,8 +247,7 @@ export async function getCurrentSessionUser(tokens: {
     .maybeSingle();
 
   const email = userRes.user.email ?? "";
-  const isAdmin =
-    Boolean(profileRow?.is_admin) || email.toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = Boolean(profileRow?.is_admin) || isAdminEmail(email);
   const approvalStatus =
     profileRow?.approval_status === "pending" ||
     profileRow?.approval_status === "rejected"
@@ -257,8 +291,7 @@ export async function loginWithPassword(email: string, password: string) {
     .maybeSingle();
 
   const userEmail = data.user.email ?? email;
-  const isAdmin =
-    Boolean(profileRow?.is_admin) || userEmail.toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = Boolean(profileRow?.is_admin) || isAdminEmail(userEmail);
   const approvalStatus =
     profileRow?.approval_status === "pending" ||
     profileRow?.approval_status === "rejected"
@@ -267,7 +300,7 @@ export async function loginWithPassword(email: string, password: string) {
 
   if (!isAdmin && approvalStatus === "pending") {
     throw new Error(
-      `Akun Anda sedang menunggu persetujuan admin (${ADMIN_EMAIL}).`
+      `Akun Anda sedang menunggu persetujuan admin (${PRIMARY_ADMIN_EMAIL}).`
     );
   }
   if (!isAdmin && approvalStatus === "rejected") {
@@ -309,13 +342,13 @@ export async function registerUserAccount(input: {
     throw new Error(error?.message || "Gagal mendaftarkan akun di Supabase.");
   }
 
-  const isAdmin = input.email.trim().toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(input.email);
   const approvalStatus = isAdmin ? "approved" : "pending";
   const slug = `${slugifyName(input.fullName)}-${data.user.id.slice(0, 4)}`;
 
   if (!data.session) {
     throw new Error(
-      `Pendaftaran diterima. Supabase mengirim email konfirmasi ke ${input.email}. Setelah konfirmasi (atau jika Confirm Email dimatikan di Supabase Auth), akun Anda tetap menunggu persetujuan admin (${ADMIN_EMAIL}).`
+      `Pendaftaran diterima. Supabase mengirim email konfirmasi ke ${input.email}. Setelah konfirmasi (atau jika Confirm Email dimatikan di Supabase Auth), akun Anda tetap menunggu persetujuan admin (${PRIMARY_ADMIN_EMAIL}).`
     );
   }
 

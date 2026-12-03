@@ -48,14 +48,14 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
     <section
       id="karya"
       ref={sectionRef}
-      className="border-t border-[#E5E5E5] bg-[#F5F5F5] py-16 sm:py-20"
+      className="border-t border-[var(--pg-border)] bg-[var(--pg-bg)] py-16 text-[var(--pg-ink)] sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#737373]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--pg-muted)]">
             Karya &amp; Studi Kasus
           </p>
-          <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-[#1A1A1A] sm:text-4xl">
+          <h2 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
             Proyek terkurasi dengan konteks,
             <br />
             peran, proses &amp; dampak.
@@ -63,7 +63,7 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
         </div>
 
         {projects.length === 0 ? (
-          <div className="rounded-2xl border border-[#E5E5E5] bg-white p-8 text-center text-[#525252]">
+          <div className="rounded-2xl border border-[var(--pg-border)] bg-[var(--pg-surface)] p-8 text-center text-[var(--pg-muted)]">
             Belum ada karya yang dipublikasikan. Silakan login untuk menambah
             proyek.
           </div>
@@ -72,7 +72,7 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
             {projects.map((project, index) => (
               <article
                 key={project.id}
-                className="highlight-card group flex flex-col justify-between overflow-hidden rounded-xl border border-[#E5E5E5] bg-white transition-shadow duration-200 hover:shadow-xl"
+                className="highlight-card group flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--pg-border)] bg-[var(--pg-surface)] transition-shadow duration-200 hover:shadow-xl"
               >
                 <div>
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111827]">
@@ -87,23 +87,23 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
                   </div>
 
                   <div className="p-4">
-                    <div className="flex items-center justify-between text-[11px] text-[#737373]">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--pg-muted)]">
                       <span className="truncate">{project.client}</span>
                       <span>{project.year}</span>
                     </div>
 
-                    <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-[#1A1A1A]">
+                    <h3 className="mt-1.5 font-display text-lg font-bold leading-snug">
                       {project.title}
                     </h3>
 
-                    <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-[#525252]">
+                    <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-[var(--pg-muted)]">
                       {project.summary}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#F0F0F0] px-4 py-3">
-                  <span className="text-[11px] font-semibold text-[#1A1A1A]">
+                <div className="flex items-center justify-between border-t border-[var(--pg-border)] px-4 py-3">
+                  <span className="text-[11px] font-semibold">
                     {project.metricsHighlight || "Studi Kasus"}
                   </span>
 
@@ -114,7 +114,7 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`Lihat repositori ${project.title}`}
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[#E5E5E5] text-[#525252] transition-colors duration-150 hover:border-[#1A1A1A] hover:text-[#1A1A1A]"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[var(--pg-border)] text-[var(--pg-muted)] transition-colors duration-150 hover:text-[var(--pg-ink)]"
                       >
                         <FolderGit2 className="h-3.5 w-3.5" />
                       </a>
@@ -125,7 +125,7 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`Buka hasil ${project.title}`}
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-[#1A1A1A] text-white transition-opacity duration-150 hover:opacity-85"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-[var(--pg-ink)] text-[var(--pg-bg)] transition-opacity duration-150 hover:opacity-85"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>

@@ -27,9 +27,21 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "portfolio-db.json");
 export const LOCAL_SESSION_COOKIE = "courtfolio_local_uid";
-const ADMIN_EMAIL = (
-  process.env.ADMIN_NOTIFY_EMAIL || "nikkiindrasyaputra@gmail.com"
-).toLowerCase();
+const ADMIN_EMAILS = new Set(
+  [
+    "nikkiindrasyaputra@gmail.com",
+    "nkgit1616@gmail.com",
+    process.env.ADMIN_NOTIFY_EMAIL || "",
+  ]
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+const PRIMARY_ADMIN_EMAIL =
+  process.env.ADMIN_NOTIFY_EMAIL || "nikkiindrasyaputra@gmail.com";
+
+function isAdminEmail(email: string): boolean {
+  return ADMIN_EMAILS.has(email.trim().toLowerCase());
+}
 
 function cloneSeed(): LocalDatabase {
   return {
@@ -110,8 +122,7 @@ export async function getLocalSessionUser(
   const profile = db.profiles.find((p) => p.userId === userId);
   if (!profile) return null;
   const approvalStatus = profile.approvalStatus ?? "approved";
-  const isAdmin =
-    Boolean(profile.isAdmin) || profile.email.toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = Boolean(profile.isAdmin) || isAdminEmail(profile.email);
   if (approvalStatus !== "approved" && !isAdmin) return null;
   return {
     userId: profile.userId,
@@ -141,12 +152,11 @@ export async function authenticateLocalUser(
     throw new Error("Data profil akun tidak ditemukan.");
   }
   const approvalStatus = profile.approvalStatus ?? "approved";
-  const isAdmin =
-    Boolean(profile.isAdmin) || profile.email.toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = Boolean(profile.isAdmin) || isAdminEmail(profile.email);
 
   if (!isAdmin && approvalStatus === "pending") {
     throw new Error(
-      `Akun Anda sedang menunggu persetujuan admin (${ADMIN_EMAIL}).`
+      `Akun Anda sedang menunggu persetujuan admin (${PRIMARY_ADMIN_EMAIL}).`
     );
   }
   if (!isAdmin && approvalStatus === "rejected") {
@@ -220,8 +230,11 @@ export async function registerLocalUser(input: {
     ctaSecondaryText: "Get in Touch",
     heroVideoUrl: "/media/court-loop.webm",
     heroPosterUrl: "/media/court-poster.svg",
-    accentColor: "#FACC15",
-    courtBlueColor: "#0B3B8C",
+    avatarUrl: "",
+    themeMode: "light",
+    accentColor: "#FAEE78",
+    courtBlueColor: "#0F172A",
+    textColor: "#1A1A1A",
     socialGithub: "",
     socialLinkedin: "",
     socialInstagram: "",
@@ -229,8 +242,8 @@ export async function registerLocalUser(input: {
     statYears: "03+",
     statProjects: "12",
     statFocus: "98",
-    approvalStatus: normalized === ADMIN_EMAIL ? "approved" : "pending",
-    isAdmin: normalized === ADMIN_EMAIL,
+    approvalStatus: isAdminEmail(normalized) ? "approved" : "pending",
+    isAdmin: isAdminEmail(normalized),
     isFeatured: false,
     updatedAt: now,
   });
@@ -261,8 +274,8 @@ export async function registerLocalUser(input: {
     email: normalized,
     slug,
     fullName: input.fullName.trim() || "New Creator",
-    isAdmin: normalized === ADMIN_EMAIL,
-    approvalStatus: normalized === ADMIN_EMAIL ? "approved" : "pending",
+    isAdmin: isAdminEmail(normalized),
+    approvalStatus: isAdminEmail(normalized) ? "approved" : "pending",
     mode: "local",
   };
 }
@@ -276,7 +289,7 @@ export async function listLocalAccountsForAdmin() {
     headline: p.headline,
     slug: p.slug,
     approvalStatus: p.approvalStatus ?? "approved",
-    isAdmin: Boolean(p.isAdmin) || p.email.toLowerCase() === ADMIN_EMAIL,
+    isAdmin: Boolean(p.isAdmin) || isAdminEmail(p.email),
     updatedAt: p.updatedAt,
   }));
 }

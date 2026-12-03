@@ -3,6 +3,7 @@ node_modules/
 out/
 .env*.local
 .data/
+public/uploads/
 *.tsbuildinfo
 next-env.d.ts
 .agent/

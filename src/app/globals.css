@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --gallery-bg: #f5f5f5;
-  --gallery-surface: #ffffff;
-  --gallery-ink: #1a1a1a;
-  --gallery-muted: #666666;
-  --gallery-border: #e5e5e5;
-  --gallery-frame: #0f172a;
-  --gallery-accent: #faee78;
+  --pg-bg: #f5f5f5;
+  --pg-surface: #ffffff;
+  --pg-surface-alt: #f8f8f8;
+  --pg-ink: #1a1a1a;
+  --pg-muted: #666666;
+  --pg-border: #e5e5e5;
+  --pg-frame: #0f172a;
+  --pg-accent: #faee78;
+}
+
+[data-theme="dark"] {
+  --pg-bg: #0b0f17;
+  --pg-surface: #131a26;
+  --pg-surface-alt: #182232;
+  --pg-ink: #f8fafc;
+  --pg-muted: #94a3b8;
+  --pg-border: #243044;
+  --pg-frame: #070b12;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--gallery-bg);
-    color: var(--gallery-ink);
   }
 
   body {
     font-family: var(--font-archivo), system-ui, -apple-system, sans-serif;
-    background-color: var(--gallery-bg);
-    color: var(--gallery-ink);
+    background-color: var(--pg-bg);
+    color: var(--pg-ink);
     overflow-x: hidden;
   }
 

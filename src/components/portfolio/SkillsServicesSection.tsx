@@ -4,62 +4,27 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Cpu, Layout, Network, Wrench } from "lucide-react";
+import { DEFAULT_SKILLS_GROUPS } from "@/lib/seed-data";
+import type { SkillGroupItem } from "@/types/portfolio";
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface SkillsServicesSectionProps {
   tags?: string[];
+  skillsGroups?: SkillGroupItem[];
 }
 
-const SKILL_GROUPS = [
-  {
-    title: "IT Support & Network Engineering",
-    icon: Network,
-    targetRole: "Posisi Tujuan: IT Support / Network Engineer",
-    items: [
-      "Instalasi & Konfigurasi OS",
-      "Troubleshooting Hardware & Software",
-      "Konfigurasi MikroTik & Jaringan Lokal",
-      "User Support & Dokumentasi Teknis",
-    ],
-  },
-  {
-    title: "IoT, Embedded & Robotika",
-    icon: Cpu,
-    targetRole: "Layanan: Prototipe IoT & Otomasi",
-    items: [
-      "ESP32, ESP8266 & Arduino IDE",
-      "ESP-NOW & HTTP/MQTT Communication",
-      "Wiring Elektronik, Sensor & Motor Driver",
-      "Desain Casing 3D di Tinkercad",
-    ],
-  },
-  {
-    title: "UI/UX & Pengembangan Aplikasi",
-    icon: Layout,
-    targetRole: "Layanan: UI/UX & Mobile/Web App",
-    items: [
-      "Figma (Wireframe, Mockup & Visual Hierarchy)",
-      "Flutter & Dart (Mobile/Web/Desktop)",
-      "C++, Python, Basic Backend & SQL",
-      "Git & GitHub Version Control",
-    ],
-  },
-  {
-    title: "Tools, Dokumentasi & Soft Skills",
-    icon: Wrench,
-    targetRole: "Bahasa: Indonesia & Sunda (Native), Inggris (Dasar)",
-    items: [
-      "VS Code, Android Studio, Arduino IDE",
-      "Microsoft Word, Excel, PowerPoint, Canva",
-      "Leadership (Ketua UKM Robotik)",
-      "Komunikasi Teknis, Kerja Tim & Manajemen Waktu",
-    ],
-  },
-];
+const ICONS = [Network, Cpu, Layout, Wrench];
 
-export function SkillsServicesSection({ tags }: SkillsServicesSectionProps) {
+export function SkillsServicesSection({
+  tags,
+  skillsGroups,
+}: SkillsServicesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const groups =
+    skillsGroups && skillsGroups.length > 0
+      ? skillsGroups
+      : DEFAULT_SKILLS_GROUPS;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -91,33 +56,20 @@ export function SkillsServicesSection({ tags }: SkillsServicesSectionProps) {
   const pillTags =
     tags && tags.length > 0
       ? tags
-      : [
-          "esp32",
-          "mikrotik",
-          "flutter",
-          "dart",
-          "figma",
-          "esp-now",
-          "c++",
-          "python",
-          "sql",
-          "tinkercad",
-          "git",
-          "troubleshooting",
-        ];
+      : ["esp32", "mikrotik", "flutter", "figma", "c++", "python", "sql", "git"];
 
   return (
     <section
       id="keahlian"
       ref={sectionRef}
-      className="border-t border-[#E5E5E5] bg-white py-16 sm:py-20"
+      className="border-t border-[var(--pg-border)] bg-[var(--pg-surface)] py-16 text-[var(--pg-ink)] sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#737373]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--pg-muted)]">
             Keahlian &amp; Layanan
           </p>
-          <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-[#1A1A1A] sm:text-4xl">
+          <h2 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
             Skill utama, tools yang dikuasai,
             <br />
             dan fokus layanan.
@@ -125,31 +77,31 @@ export function SkillsServicesSection({ tags }: SkillsServicesSectionProps) {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          {SKILL_GROUPS.map((group) => {
-            const Icon = group.icon;
+          {groups.map((group, idx) => {
+            const Icon = ICONS[idx % ICONS.length];
             return (
               <div
                 key={group.title}
-                className="skill-card rounded-2xl border border-[#E5E5E5] bg-[#F8F8F8] p-6"
+                className="skill-card rounded-2xl border border-[var(--pg-border)] bg-[var(--pg-surface-alt)] p-6"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1A1A1A] text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--pg-ink)] text-[var(--pg-bg)]">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
-                    <h3 className="font-display text-lg font-bold text-[#1A1A1A]">
+                    <h3 className="font-display text-lg font-bold">
                       {group.title}
                     </h3>
-                    <p className="text-[11px] font-medium text-[#666666]">
+                    <p className="text-[11px] font-medium text-[var(--pg-muted)]">
                       {group.targetRole}
                     </p>
                   </div>
                 </div>
 
-                <ul className="mt-4 space-y-2 border-t border-[#E5E5E5] pt-4 text-xs text-[#333333] sm:text-sm">
+                <ul className="mt-4 space-y-2 border-t border-[var(--pg-border)] pt-4 text-xs sm:text-sm">
                   {group.items.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A1A1A]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pg-ink)]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -159,16 +111,15 @@ export function SkillsServicesSection({ tags }: SkillsServicesSectionProps) {
           })}
         </div>
 
-        {/* Centered Pill Tag Cloud */}
         <div className="mt-14 text-center">
-          <p className="text-xs font-medium text-[#737373]">
+          <p className="text-xs font-medium text-[var(--pg-muted)]">
             Teknologi &amp; tools yang digunakan dalam proyek ...
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {pillTags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-[#D4D4D4] bg-[#F5F5F5] px-4 py-1.5 text-xs font-medium text-[#222222]"
+                className="rounded-full border border-[var(--pg-border)] bg-[var(--pg-bg)] px-4 py-1.5 text-xs font-medium text-[var(--pg-ink)]"
               >
                 {tag.toLowerCase()}
               </span>

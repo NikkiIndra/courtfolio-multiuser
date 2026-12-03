@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowUp, LogIn } from "lucide-react";
 import type { PublicPortfolioBundle } from "@/types/portfolio";
@@ -16,56 +19,78 @@ interface PortfolioViewProps {
 
 export function PortfolioView({ bundle }: PortfolioViewProps) {
   const { profile, projects } = bundle;
+  const [themeMode, setThemeMode] = useState<"light" | "dark">(
+    profile.themeMode === "dark" ? "dark" : "light"
+  );
 
   const aggregatedTags = Array.from(
     new Set(projects.flatMap((p) => p.tags))
   ).slice(0, 14);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] text-[#1A1A1A]">
+    <div
+      data-theme={themeMode}
+      className="min-h-screen bg-[var(--pg-bg)] text-[var(--pg-ink)] transition-colors duration-200"
+      style={
+        profile.accentColor
+          ? ({ ["--pg-accent"]: profile.accentColor } as React.CSSProperties)
+          : undefined
+      }
+    >
       <StickyHeader
         brandMark={profile.brandMark}
         fullName={profile.fullName}
         currentSlug={profile.slug}
+        themeMode={themeMode}
+        onToggleTheme={() =>
+          setThemeMode((prev) => (prev === "dark" ? "light" : "dark"))
+        }
       />
 
       <main>
         <HeroSection profile={profile} />
         <AboutSection profile={profile} />
         <HorizontalShowcase projects={projects} />
-        <SkillsServicesSection tags={aggregatedTags} />
-        <ExperienceEducationSection />
-        <TestimonialsSection />
+        <SkillsServicesSection
+          tags={aggregatedTags}
+          skillsGroups={profile.skillsGroups}
+        />
+        <ExperienceEducationSection
+          experiences={profile.experiences}
+          education={profile.education}
+          cvUrl={profile.cvUrl}
+        />
+        <TestimonialsSection testimonials={profile.testimonials} />
         <AboutContactSection profile={profile} />
       </main>
 
-      <footer className="border-t border-[#E5E5E5] bg-white pb-24 pt-10 text-[#1A1A1A] print:hidden">
+      <footer className="border-t border-[var(--pg-border)] bg-[var(--pg-surface)] pb-24 pt-10 text-[var(--pg-ink)] print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="font-display text-xl font-bold">
               {profile.brandMark}.
             </span>
-            <p className="text-xs text-[#666666]">
+            <p className="text-xs text-[var(--pg-muted)]">
               © 2026 {profile.fullName} · {profile.location}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#525252]">
-            <a href="#tentang" className="hover:text-[#1A1A1A]">
+          <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[var(--pg-muted)]">
+            <a href="#tentang" className="hover:text-[var(--pg-ink)]">
               Tentang
             </a>
-            <a href="#karya" className="hover:text-[#1A1A1A]">
+            <a href="#karya" className="hover:text-[var(--pg-ink)]">
               Karya
             </a>
-            <a href="#keahlian" className="hover:text-[#1A1A1A]">
+            <a href="#keahlian" className="hover:text-[var(--pg-ink)]">
               Keahlian
             </a>
-            <a href="#pengalaman" className="hover:text-[#1A1A1A]">
+            <a href="#pengalaman" className="hover:text-[var(--pg-ink)]">
               Pengalaman
             </a>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#1A1A1A] hover:underline"
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--pg-ink)] hover:underline"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>Login</span>
@@ -74,7 +99,6 @@ export function PortfolioView({ bundle }: PortfolioViewProps) {
         </div>
       </footer>
 
-      {/* Floating Bottom Editorial Dock */}
       <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 print:hidden">
         <nav
           aria-label="Navigasi cepat"
@@ -107,7 +131,8 @@ export function PortfolioView({ bundle }: PortfolioViewProps) {
           </a>
           <a
             href="#kontak"
-            className="rounded-lg bg-[#FAEE78] px-3 py-1.5 font-semibold text-[#1A1A1A] transition-opacity duration-150 hover:opacity-90"
+            className="rounded-lg px-3 py-1.5 font-semibold text-[#1A1A1A] transition-opacity duration-150 hover:opacity-90"
+            style={{ backgroundColor: profile.accentColor || "#FAEE78" }}
           >
             Kontak
           </a>
