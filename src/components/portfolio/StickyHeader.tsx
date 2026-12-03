@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, LayoutDashboard, Menu, Users, X } from "lucide-react";
+import { ArrowUpRight, Menu, Users, X } from "lucide-react";
 
 interface StickyHeaderProps {
   brandMark: string;
@@ -21,76 +21,67 @@ export function StickyHeader({
   brandMark,
   fullName,
   currentSlug,
-  accentColor,
   creators,
 }: StickyHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
   return (
-    <header className="fixed top-3 left-3 right-3 z-50 mx-auto max-w-7xl">
-      <div className="flex h-16 items-center justify-between rounded-2xl border border-white/20 bg-[#07255B]/90 px-4 text-white shadow-xl backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-[#E5E5E5] bg-[#F5F5F5]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href={`/u/${currentSlug}`}
-          className="flex items-center gap-3 transition-opacity duration-200 hover:opacity-90"
+          className="flex items-center gap-2.5 text-[#1A1A1A] transition-opacity duration-200 hover:opacity-75"
         >
-          <span
-            className="flex h-10 w-10 items-center justify-center rounded-xl font-display text-lg font-extrabold tracking-tight text-[#07255B]"
-            style={{ backgroundColor: accentColor }}
-          >
-            {brandMark}
+          <span className="font-display text-2xl font-bold tracking-tight">
+            {brandMark}.
           </span>
-          <div className="leading-tight">
-            <span className="block font-display text-lg font-bold uppercase tracking-wide">
-              {fullName}
-            </span>
-            <span className="block text-[11px] font-medium uppercase tracking-widest text-white/75">
-              Court Edition
-            </span>
-          </div>
+          <span className="hidden text-xs font-medium text-[#666666] sm:inline">
+            / {fullName}
+          </span>
         </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 text-sm font-semibold uppercase tracking-wider md:flex"
+          className="hidden items-center gap-8 text-xs font-medium text-[#525252] md:flex"
         >
           <a
-            href="#philosophy"
-            className="text-white/85 transition-colors duration-200 hover:text-[#FACC15]"
+            href="#highlights"
+            className="transition-colors duration-200 hover:text-[#1A1A1A]"
           >
-            Discipline
+            Highlights
           </a>
           <a
-            href="#showcase"
-            className="text-white/85 transition-colors duration-200 hover:text-[#FACC15]"
+            href="#stack"
+            className="transition-colors duration-200 hover:text-[#1A1A1A]"
           >
-            Projects
+            Built With
           </a>
           <a
-            href="#about"
-            className="text-white/85 transition-colors duration-200 hover:text-[#FACC15]"
+            href="#directory"
+            className="transition-colors duration-200 hover:text-[#1A1A1A]"
           >
-            Profile
+            Creators &amp; Metrics
           </a>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           <div className="relative">
             <button
               type="button"
               onClick={() => setSwitcherOpen((prev) => !prev)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors duration-200 hover:bg-white/20"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#D4D4D4] bg-white px-3.5 py-2 text-xs font-medium text-[#1A1A1A] transition-colors duration-200 hover:border-[#1A1A1A]"
             >
-              <Users className="h-4 w-4 text-[#FACC15]" />
+              <Users className="h-3.5 w-3.5 text-[#525252]" />
               <span>Switch Creator</span>
             </button>
 
             {switcherOpen && (
-              <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-2xl">
-                <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-500">
-                  Active Portfolios
+              <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[#E5E5E5] bg-white p-1.5 text-[#1A1A1A] shadow-xl">
+                <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#737373]">
+                  Published Portfolios
                 </p>
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {creators.map((creator) => {
                     const isActive = creator.slug === currentSlug;
                     return (
@@ -98,10 +89,10 @@ export function StickyHeader({
                         key={creator.slug}
                         href={`/u/${creator.slug}`}
                         onClick={() => setSwitcherOpen(false)}
-                        className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors duration-200 ${
+                        className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors duration-150 ${
                           isActive
-                            ? "bg-[#0B3B8C] text-white"
-                            : "text-slate-900 hover:bg-slate-100"
+                            ? "bg-[#1A1A1A] text-white"
+                            : "text-[#1A1A1A] hover:bg-[#F5F5F5]"
                         }`}
                       >
                         <div className="min-w-0">
@@ -109,14 +100,14 @@ export function StickyHeader({
                             {creator.fullName}
                           </p>
                           <p
-                            className={`truncate text-xs ${
-                              isActive ? "text-white/80" : "text-slate-600"
+                            className={`truncate text-[11px] ${
+                              isActive ? "text-white/75" : "text-[#737373]"
                             }`}
                           >
                             @{creator.slug}
                           </p>
                         </div>
-                        <ArrowUpRight className="h-4 w-4 shrink-0" />
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                       </Link>
                     );
                   })}
@@ -127,11 +118,10 @@ export function StickyHeader({
 
           <Link
             href="/admin"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#07255B] transition-opacity duration-200 hover:opacity-90"
-            style={{ backgroundColor: accentColor }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs font-semibold text-white transition-opacity duration-200 hover:opacity-85"
           >
-            <LayoutDashboard className="h-4 w-4" />
             <span>Admin Studio</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -139,40 +129,40 @@ export function StickyHeader({
           type="button"
           aria-label="Toggle mobile menu"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white md:hidden"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#D4D4D4] bg-white text-[#1A1A1A] md:hidden"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl md:hidden">
-          <div className="flex flex-col gap-2 text-sm font-semibold uppercase tracking-wide">
+        <div className="border-t border-[#E5E5E5] bg-white px-4 py-4 text-[#1A1A1A] md:hidden">
+          <div className="flex flex-col gap-1 text-sm font-medium">
             <a
-              href="#philosophy"
+              href="#highlights"
               onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2 hover:bg-slate-100"
+              className="rounded-lg px-3 py-2 hover:bg-[#F5F5F5]"
             >
-              Discipline
+              Highlights
             </a>
             <a
-              href="#showcase"
+              href="#stack"
               onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2 hover:bg-slate-100"
+              className="rounded-lg px-3 py-2 hover:bg-[#F5F5F5]"
             >
-              Projects
+              Built With
             </a>
             <a
-              href="#about"
+              href="#directory"
               onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2 hover:bg-slate-100"
+              className="rounded-lg px-3 py-2 hover:bg-[#F5F5F5]"
             >
-              Profile
+              Creators &amp; Metrics
             </a>
           </div>
-          <div className="mt-3 border-t border-slate-200 pt-3">
-            <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-              Switch Portfolio
+          <div className="mt-3 border-t border-[#E5E5E5] pt-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#737373]">
+              Switch Creator
             </p>
             <div className="flex flex-wrap gap-2">
               {creators.map((c) => (
@@ -180,10 +170,10 @@ export function StickyHeader({
                   key={c.slug}
                   href={`/u/${c.slug}`}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                     c.slug === currentSlug
-                      ? "bg-[#0B3B8C] text-white"
-                      : "bg-slate-100 text-slate-900"
+                      ? "bg-[#1A1A1A] text-white"
+                      : "bg-[#F5F5F5] text-[#1A1A1A]"
                   }`}
                 >
                   {c.fullName}
@@ -193,10 +183,10 @@ export function StickyHeader({
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#FACC15] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#07255B]"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A1A1A] px-4 py-2.5 text-xs font-semibold text-white"
             >
-              <LayoutDashboard className="h-4 w-4" />
               <span>Open Admin Studio</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
