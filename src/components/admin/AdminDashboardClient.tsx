@@ -26,14 +26,19 @@ export function AdminDashboardClient() {
   const [user, setUser] = useState<AuthUserSession | null>(null);
   const [profile, setProfile] = useState<PortfolioProfile | null>(null);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
+  const [workspaceError, setWorkspaceError] = useState("");
   const [activeTab, setActiveTab] = useState<
     "profile" | "projects" | "approvals"
   >("profile");
 
   const loadSessionAndWorkspace = useCallback(async () => {
     setLoading(true);
+    setWorkspaceError("");
     try {
-      const sessionRes = await fetch("/api/auth/session", { cache: "no-store" });
+      const sessionRes = await fetch("/api/auth/session", {
+        cache: "no-store",
+        credentials: "include",
+      });
       const sessionData = (await sessionRes.json()) as {
         user: AuthUserSession | null;
         mode: "supabase" | "local";
@@ -45,6 +50,7 @@ export function AdminDashboardClient() {
       if (sessionData.user) {
         const wsRes = await fetch("/api/admin/workspace", {
           cache: "no-store",
+          credentials: "include",
         });
         if (wsRes.ok) {
           const wsData = (await wsRes.json()) as {
@@ -53,6 +59,13 @@ export function AdminDashboardClient() {
           };
           setProfile(wsData.profile);
           setProjects(wsData.projects);
+        } else {
+          const errData = (await wsRes.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          setWorkspaceError(
+            errData.error || "Gagal memuat data workspace setelah login."
+          );
         }
       } else {
         setProfile(null);
@@ -77,6 +90,25 @@ export function AdminDashboardClient() {
       <div className="flex min-h-screen items-center justify-center bg-[#F5F5F5] text-[#1A1A1A]">
         <div className="rounded-xl border border-[#E5E5E5] bg-white px-6 py-4 text-xs font-semibold uppercase tracking-widest">
           Memuat Studio...
+        </div>
+      </div>
+    );
+  }
+
+  if (user && !profile && workspaceError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F5F5] px-4 text-[#1A1A1A]">
+        <div className="max-w-md rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm">
+          <p className="text-sm font-semibold text-red-700">
+            {workspaceError}
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadSessionAndWorkspace()}
+            className="mt-4 cursor-pointer rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs font-semibold text-white"
+          >
+            Coba Muat Ulang
+          </button>
         </div>
       </div>
     );
