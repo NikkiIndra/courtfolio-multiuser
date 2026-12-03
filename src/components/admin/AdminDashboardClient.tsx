@@ -102,13 +102,22 @@ export function AdminDashboardClient() {
           <p className="text-sm font-semibold text-red-700">
             {workspaceError}
           </p>
-          <button
-            type="button"
-            onClick={() => void loadSessionAndWorkspace()}
-            className="mt-4 cursor-pointer rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs font-semibold text-white"
-          >
-            Coba Muat Ulang
-          </button>
+          <div className="mt-4 flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadSessionAndWorkspace()}
+              className="cursor-pointer rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs font-semibold text-white"
+            >
+              Coba Muat Ulang
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="cursor-pointer rounded-lg border border-[#D4D4D4] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A]"
+            >
+              Keluar / Login Ulang
+            </button>
+          </div>
         </div>
       </div>
     );
