@@ -463,7 +463,7 @@ export async function getAdminWorkspace(tokens: {
       ? seed.slug
       : `${slugifyName(sessionUser.fullName)}-${sessionUser.userId.slice(0, 4)}`;
 
-    const insertPayload = sessionUser.isAdmin
+    const insertPayload: Record<string, unknown> = sessionUser.isAdmin
       ? {
           user_id: sessionUser.userId,
           slug: baseSlug,
