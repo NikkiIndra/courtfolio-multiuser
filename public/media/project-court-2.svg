@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <rect width="1200" height="760" fill="#07255B"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5">
+    <line x1="0" y1="190" x2="1200" y2="190"/>
+    <line x1="0" y1="380" x2="1200" y2="380"/>
+    <line x1="0" y1="570" x2="1200" y2="570"/>
+    <line x1="300" y1="0" x2="300" y2="760"/>
+    <line x1="600" y1="0" x2="600" y2="760"/>
+    <line x1="900" y1="0" x2="900" y2="760"/>
+  </g>
+  <rect x="96" y="108" width="1008" height="544" rx="22" fill="#0B3B8C" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="148" y="168" width="260" height="424" rx="16" fill="#FFFFFF"/>
+  <rect x="180" y="210" width="120" height="14" rx="7" fill="#0B3B8C"/>
+  <rect x="180" y="246" width="196" height="68" rx="10" fill="#FACC15"/>
+  <rect x="180" y="340" width="196" height="18" rx="9" fill="#E2E8F0"/>
+  <rect x="180" y="376" width="150" height="18" rx="9" fill="#E2E8F0"/>
+  <circle cx="760" cy="380" r="168" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2"/>
+  <circle cx="760" cy="380" r="110" stroke="#FACC15" stroke-width="6" stroke-dasharray="22 14"/>
+  <circle cx="842" cy="306" r="16" fill="#FACC15"/>
+</svg>

@@ -1,0 +1,93 @@
+export interface PortfolioProfile {
+  id: string;
+  userId: string;
+  slug: string;
+  email: string;
+  fullName: string;
+  brandMark: string;
+  headline: string;
+  heroKicker: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  bio: string;
+  location: string;
+  availabilityLabel: string;
+  ctaPrimaryText: string;
+  ctaSecondaryText: string;
+  heroVideoUrl: string;
+  heroPosterUrl: string;
+  accentColor: string;
+  courtBlueColor: string;
+  socialGithub: string;
+  socialLinkedin: string;
+  socialInstagram: string;
+  socialWebsite: string;
+  statYears: string;
+  statProjects: string;
+  statFocus: string;
+  isFeatured: boolean;
+  updatedAt: string;
+}
+
+export interface PortfolioProject {
+  id: string;
+  userId: string;
+  title: string;
+  summary: string;
+  category: string;
+  year: string;
+  client: string;
+  tags: string[];
+  imageUrl: string;
+  liveUrl: string;
+  repoUrl: string;
+  metricsHighlight: string;
+  displayOrder: number;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export interface PublicPortfolioBundle {
+  profile: PortfolioProfile;
+  projects: PortfolioProject[];
+  availableCreators: Array<{
+    slug: string;
+    fullName: string;
+    headline: string;
+    brandMark: string;
+  }>;
+}
+
+export interface LocalAccountRecord {
+  userId: string;
+  email: string;
+  password: string;
+  slug: string;
+}
+
+export interface AuthUserSession {
+  userId: string;
+  email: string;
+  slug: string;
+  fullName: string;
+  mode: "supabase" | "local";
+}
+
+export type ProfileUpdateInput = Partial<
+  Omit<PortfolioProfile, "id" | "userId" | "email" | "updatedAt">
+>;
+
+export type ProjectUpsertInput = {
+  title: string;
+  summary: string;
+  category: string;
+  year: string;
+  client: string;
+  tags: string[];
+  imageUrl: string;
+  liveUrl: string;
+  repoUrl: string;
+  metricsHighlight: string;
+  displayOrder: number;
+  isPublished: boolean;
+};

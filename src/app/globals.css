@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --court-blue: #0b3b8c;
+  --court-blue-deep: #07255b;
+  --court-white: #ffffff;
+  --court-surface-light: #f8fafc;
+  --court-ink: #0f172a;
+  --court-muted: #475569;
+  --court-yellow: #facc15;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--court-blue-deep);
+    color: var(--court-ink);
+  }
+
+  body {
+    font-family: var(--font-barlow), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-barlow-condensed), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+.court-grid-pattern {
+  background-image: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@keyframes scrollCueFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(7px);
+    opacity: 1;
+  }
+}
+
+.scroll-cue-anim {
+  animation: scrollCueFloat 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scroll-cue-anim {
+    animation: none;
+  }
+}
