@@ -91,37 +91,45 @@ alter table public.profiles enable row level security;
 alter table public.projects enable row level security;
 
 -- Public read access for published portfolios
+drop policy if exists "Public profiles are readable by everyone" on public.profiles;
 create policy "Public profiles are readable by everyone"
 on public.profiles for select
 using (true);
 
+drop policy if exists "Published projects are readable by everyone" on public.projects;
 create policy "Published projects are readable by everyone"
 on public.projects for select
 using (is_published = true or auth.uid() = user_id);
 
 -- Strict per-user write isolation
+drop policy if exists "Users can insert their own profile" on public.profiles;
 create policy "Users can insert their own profile"
 on public.profiles for insert
 with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update only their own profile" on public.profiles;
 create policy "Users can update only their own profile"
 on public.profiles for update
 using (auth.uid() = user_id or exists (select 1 from public.profiles p where p.user_id = auth.uid() and p.is_admin = true))
 with check (auth.uid() = user_id or exists (select 1 from public.profiles p where p.user_id = auth.uid() and p.is_admin = true));
 
+drop policy if exists "Users can delete only their own profile" on public.profiles;
 create policy "Users can delete only their own profile"
 on public.profiles for delete
 using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert only their own projects" on public.projects;
 create policy "Users can insert only their own projects"
 on public.projects for insert
 with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update only their own projects" on public.projects;
 create policy "Users can update only their own projects"
 on public.projects for update
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
+drop policy if exists "Users can delete only their own projects" on public.projects;
 create policy "Users can delete only their own projects"
 on public.projects for delete
 using (auth.uid() = user_id);
