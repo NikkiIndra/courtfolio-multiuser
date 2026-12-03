@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { LOCAL_SESSION_COOKIE } from "@/lib/local-store";
+import { notifyAdminNewRegistration } from "@/lib/notify-admin";
 import {
   registerUserAccount,
   SUPABASE_TOKEN_COOKIE,
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
     };
     if (!body.email || !body.password || !body.fullName) {
       return NextResponse.json(
-        { error: "Full name, email, and password are required." },
+        { error: "Nama lengkap, email, dan password wajib diisi." },
         { status: 400 }
       );
     }
@@ -26,7 +27,26 @@ export async function POST(request: Request) {
       fullName: body.fullName,
       headline: body.headline,
     });
-    const res = NextResponse.json({ user }, { status: 201 });
+
+    if (user.approvalStatus === "pending" && !user.isAdmin) {
+      await notifyAdminNewRegistration({
+        fullName: user.fullName,
+        email: user.email,
+        headline: body.headline,
+        slug: user.slug,
+      });
+
+      return NextResponse.json(
+        {
+          pendingApproval: true,
+          message:
+            "Pendaftaran berhasil! Notifikasi telah dikirim ke admin (nikkiindrasyaputra@gmail.com). Tunggu persetujuan admin sebelum login.",
+        },
+        { status: 201 }
+      );
+    }
+
+    const res = NextResponse.json({ user, pendingApproval: false }, { status: 201 });
 
     if (user.mode === "local") {
       res.cookies.set(LOCAL_SESSION_COOKIE, user.userId, {
@@ -47,7 +67,7 @@ export async function POST(request: Request) {
     return res;
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Registration failed.";
+      error instanceof Error ? error.message : "Pendaftaran gagal.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

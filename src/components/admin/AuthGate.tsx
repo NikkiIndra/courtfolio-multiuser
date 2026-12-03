@@ -16,11 +16,13 @@ export function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
   const [fullName, setFullName] = useState("");
   const [headline, setHeadline] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+    setNotice("");
     setSubmitting(true);
     try {
       const endpoint =
@@ -35,9 +37,22 @@ export function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as {
+        error?: string;
+        pendingApproval?: boolean;
+        message?: string;
+      };
       if (!res.ok) {
         throw new Error(data.error || "Autentikasi gagal.");
+      }
+      if (data.pendingApproval) {
+        setNotice(
+          data.message ||
+            "Pendaftaran terkirim! Tunggu persetujuan admin sebelum login."
+        );
+        setTab("login");
+        setPassword("");
+        return;
       }
       await onAuthenticated();
     } catch (err) {
@@ -172,6 +187,12 @@ export function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
                     className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1A1A1A]"
                   />
                 </div>
+
+                {notice && (
+                  <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800">
+                    {notice}
+                  </p>
+                )}
 
                 {error && (
                   <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">

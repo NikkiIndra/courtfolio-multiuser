@@ -17,8 +17,10 @@ import {
   getAdminWorkspaceForLocalUser,
   getLocalPortfolioBySlug,
   getLocalSessionUser,
+  listLocalAccountsForAdmin,
   listLocalCreators,
   registerLocalUser,
+  setLocalAccountApproval,
   slugifyName,
   updateLocalProfile,
   updateLocalProject,
@@ -26,6 +28,9 @@ import {
 import { DEFAULT_PROFILES } from "@/lib/seed-data";
 
 export const SUPABASE_TOKEN_COOKIE = "courtfolio_sb_token";
+const ADMIN_EMAIL = (
+  process.env.ADMIN_NOTIFY_EMAIL || "nikkiindrasyaputra@gmail.com"
+).toLowerCase();
 
 function mapDbProfile(row: Record<string, unknown>): PortfolioProfile {
   return {
@@ -57,6 +62,13 @@ function mapDbProfile(row: Record<string, unknown>): PortfolioProfile {
     statYears: String(row.stat_years ?? "04+"),
     statProjects: String(row.stat_projects ?? "12"),
     statFocus: String(row.stat_focus ?? "99"),
+    approvalStatus:
+      row.approval_status === "pending" || row.approval_status === "rejected"
+        ? row.approval_status
+        : "approved",
+    isAdmin:
+      Boolean(row.is_admin) ||
+      String(row.email ?? "").toLowerCase() === ADMIN_EMAIL,
     isFeatured: Boolean(row.is_featured),
     updatedAt: String(row.updated_at ?? new Date().toISOString()),
   };
@@ -195,15 +207,28 @@ export async function getCurrentSessionUser(tokens: {
 
   const { data: profileRow } = await supabase
     .from("profiles")
-    .select("slug, full_name")
+    .select("slug, full_name, approval_status, is_admin")
     .eq("user_id", userRes.user.id)
     .maybeSingle();
 
+  const email = userRes.user.email ?? "";
+  const isAdmin =
+    Boolean(profileRow?.is_admin) || email.toLowerCase() === ADMIN_EMAIL;
+  const approvalStatus =
+    profileRow?.approval_status === "pending" ||
+    profileRow?.approval_status === "rejected"
+      ? profileRow.approval_status
+      : "approved";
+
+  if (!isAdmin && approvalStatus !== "approved") return null;
+
   return {
     userId: userRes.user.id,
-    email: userRes.user.email ?? "",
-    slug: String(profileRow?.slug ?? slugifyName(userRes.user.email ?? "user")),
+    email,
+    slug: String(profileRow?.slug ?? slugifyName(email || "user")),
     fullName: String(profileRow?.full_name ?? "Creator"),
+    isAdmin,
+    approvalStatus,
     mode: "supabase",
   };
 }
@@ -221,22 +246,42 @@ export async function loginWithPassword(email: string, password: string) {
     password,
   });
   if (error || !data.user || !data.session) {
-    throw new Error(error?.message || "Invalid Supabase credentials.");
+    throw new Error(error?.message || "Email atau password Supabase salah.");
   }
 
   const authed = createServerSupabaseClient(data.session.access_token)!;
   const { data: profileRow } = await authed
     .from("profiles")
-    .select("slug, full_name")
+    .select("slug, full_name, approval_status, is_admin")
     .eq("user_id", data.user.id)
     .maybeSingle();
+
+  const userEmail = data.user.email ?? email;
+  const isAdmin =
+    Boolean(profileRow?.is_admin) || userEmail.toLowerCase() === ADMIN_EMAIL;
+  const approvalStatus =
+    profileRow?.approval_status === "pending" ||
+    profileRow?.approval_status === "rejected"
+      ? profileRow.approval_status
+      : "approved";
+
+  if (!isAdmin && approvalStatus === "pending") {
+    throw new Error(
+      `Akun Anda sedang menunggu persetujuan admin (${ADMIN_EMAIL}).`
+    );
+  }
+  if (!isAdmin && approvalStatus === "rejected") {
+    throw new Error("Pendaftaran akun Anda tidak disetujui oleh admin.");
+  }
 
   return {
     user: {
       userId: data.user.id,
-      email: data.user.email ?? email,
+      email: userEmail,
       slug: String(profileRow?.slug ?? slugifyName(email.split("@")[0])),
       fullName: String(profileRow?.full_name ?? "Creator"),
+      isAdmin,
+      approvalStatus,
       mode: "supabase" as const,
     },
     accessToken: data.session.access_token,
@@ -261,16 +306,20 @@ export async function registerUserAccount(input: {
     password: input.password,
   });
   if (error || !data.user) {
-    throw new Error(error?.message || "Unable to register user in Supabase.");
+    throw new Error(error?.message || "Gagal mendaftarkan akun di Supabase.");
   }
+
+  const isAdmin = input.email.trim().toLowerCase() === ADMIN_EMAIL;
+  const approvalStatus = isAdmin ? "approved" : "pending";
+  const slug = `${slugifyName(input.fullName)}-${data.user.id.slice(0, 4)}`;
+
   if (!data.session) {
     throw new Error(
-      "Account created. Please verify your email in Supabase before logging in."
+      `Pendaftaran diterima. Supabase mengirim email konfirmasi ke ${input.email}. Setelah konfirmasi (atau jika Confirm Email dimatikan di Supabase Auth), akun Anda tetap menunggu persetujuan admin (${ADMIN_EMAIL}).`
     );
   }
 
   const authed = createServerSupabaseClient(data.session.access_token)!;
-  const slug = `${slugifyName(input.fullName)}-${data.user.id.slice(0, 4)}`;
   const defaults = DEFAULT_PROFILES[0];
   await authed.from("profiles").insert({
     user_id: data.user.id,
@@ -279,6 +328,8 @@ export async function registerUserAccount(input: {
     full_name: input.fullName,
     brand_mark: input.fullName.slice(0, 2).toUpperCase() || "CF",
     headline: input.headline || defaults.headline,
+    approval_status: approvalStatus,
+    is_admin: isAdmin,
   });
 
   return {
@@ -287,10 +338,72 @@ export async function registerUserAccount(input: {
       email: input.email,
       slug,
       fullName: input.fullName,
+      isAdmin,
+      approvalStatus: approvalStatus as "pending" | "approved",
       mode: "supabase" as const,
     },
     accessToken: data.session.access_token,
   };
+}
+
+export async function listAccountsForAdmin(tokens: {
+  localUserId?: string;
+  supabaseAccessToken?: string;
+}) {
+  const sessionUser = await getCurrentSessionUser(tokens);
+  if (!sessionUser || !sessionUser.isAdmin) {
+    throw new Error("FORBIDDEN");
+  }
+
+  if (sessionUser.mode === "local") {
+    return listLocalAccountsForAdmin();
+  }
+
+  const supabase = createServerSupabaseClient(tokens.supabaseAccessToken)!;
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("user_id, email, full_name, headline, slug, approval_status, is_admin, updated_at")
+    .order("updated_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    userId: String(row.user_id),
+    email: String(row.email ?? ""),
+    fullName: String(row.full_name ?? ""),
+    headline: String(row.headline ?? ""),
+    slug: String(row.slug ?? ""),
+    approvalStatus:
+      row.approval_status === "pending" || row.approval_status === "rejected"
+        ? row.approval_status
+        : "approved",
+    isAdmin: Boolean(row.is_admin),
+    updatedAt: String(row.updated_at ?? ""),
+  }));
+}
+
+export async function decideAccountApproval(
+  tokens: { localUserId?: string; supabaseAccessToken?: string },
+  targetUserId: string,
+  status: "approved" | "rejected" | "pending"
+) {
+  const sessionUser = await getCurrentSessionUser(tokens);
+  if (!sessionUser || !sessionUser.isAdmin) {
+    throw new Error("FORBIDDEN");
+  }
+
+  if (sessionUser.mode === "local") {
+    return setLocalAccountApproval(targetUserId, status);
+  }
+
+  const supabase = createServerSupabaseClient(tokens.supabaseAccessToken)!;
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ approval_status: status })
+    .eq("user_id", targetUserId)
+    .select("*")
+    .single();
+  if (error || !data) throw new Error(error?.message || "Gagal memperbarui status.");
+  return mapDbProfile(data as Record<string, unknown>);
 }
 
 export async function getAdminWorkspace(tokens: {

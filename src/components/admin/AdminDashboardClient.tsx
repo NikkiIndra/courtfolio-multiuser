@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   FolderKanban,
   LogOut,
+  ShieldCheck,
   SlidersHorizontal,
   UserCheck,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import type {
   PortfolioProfile,
   PortfolioProject,
 } from "@/types/portfolio";
+import { ApprovalManager } from "@/components/admin/ApprovalManager";
 import { AuthGate } from "@/components/admin/AuthGate";
 import { ProfileCustomizer } from "@/components/admin/ProfileCustomizer";
 import { ProjectManager } from "@/components/admin/ProjectManager";
@@ -24,7 +26,9 @@ export function AdminDashboardClient() {
   const [user, setUser] = useState<AuthUserSession | null>(null);
   const [profile, setProfile] = useState<PortfolioProfile | null>(null);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
-  const [activeTab, setActiveTab] = useState<"profile" | "projects">("profile");
+  const [activeTab, setActiveTab] = useState<
+    "profile" | "projects" | "approvals"
+  >("profile");
 
   const loadSessionAndWorkspace = useCallback(async () => {
     setLoading(true);
@@ -156,6 +160,21 @@ export function AdminDashboardClient() {
             <FolderKanban className="h-4 w-4" />
             <span>Karya / Proyek ({projects.length})</span>
           </button>
+
+          {user.isAdmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("approvals")}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-semibold transition-colors duration-200 ${
+                activeTab === "approvals"
+                  ? "bg-[#1A1A1A] text-white"
+                  : "border border-[#D4D4D4] bg-white text-[#525252] hover:text-[#1A1A1A]"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>Persetujuan Akun</span>
+            </button>
+          )}
         </div>
 
         {activeTab === "profile" ? (
@@ -163,11 +182,13 @@ export function AdminDashboardClient() {
             profile={profile}
             onSaved={(updated) => setProfile(updated)}
           />
-        ) : (
+        ) : activeTab === "projects" ? (
           <ProjectManager
             projects={projects}
             onRefresh={loadSessionAndWorkspace}
           />
+        ) : (
+          <ApprovalManager />
         )}
       </main>
     </div>

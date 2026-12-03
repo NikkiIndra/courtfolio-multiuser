@@ -27,6 +27,9 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "portfolio-db.json");
 export const LOCAL_SESSION_COOKIE = "courtfolio_local_uid";
+const ADMIN_EMAIL = (
+  process.env.ADMIN_NOTIFY_EMAIL || "nikkiindrasyaputra@gmail.com"
+).toLowerCase();
 
 function cloneSeed(): LocalDatabase {
   return {
@@ -106,11 +109,17 @@ export async function getLocalSessionUser(
   const db = await readDb();
   const profile = db.profiles.find((p) => p.userId === userId);
   if (!profile) return null;
+  const approvalStatus = profile.approvalStatus ?? "approved";
+  const isAdmin =
+    Boolean(profile.isAdmin) || profile.email.toLowerCase() === ADMIN_EMAIL;
+  if (approvalStatus !== "approved" && !isAdmin) return null;
   return {
     userId: profile.userId,
     email: profile.email,
     slug: profile.slug,
     fullName: profile.fullName,
+    isAdmin,
+    approvalStatus,
     mode: "local",
   };
 }
@@ -125,17 +134,32 @@ export async function authenticateLocalUser(
     (a) => a.email.toLowerCase() === normalized && a.password === password
   );
   if (!account) {
-    throw new Error("Invalid email or password. Try demo1234 for demo accounts.");
+    throw new Error("Email atau password salah.");
   }
   const profile = db.profiles.find((p) => p.userId === account.userId);
   if (!profile) {
-    throw new Error("Profile record missing for this account.");
+    throw new Error("Data profil akun tidak ditemukan.");
   }
+  const approvalStatus = profile.approvalStatus ?? "approved";
+  const isAdmin =
+    Boolean(profile.isAdmin) || profile.email.toLowerCase() === ADMIN_EMAIL;
+
+  if (!isAdmin && approvalStatus === "pending") {
+    throw new Error(
+      `Akun Anda sedang menunggu persetujuan admin (${ADMIN_EMAIL}).`
+    );
+  }
+  if (!isAdmin && approvalStatus === "rejected") {
+    throw new Error("Pendaftaran akun Anda tidak disetujui oleh admin.");
+  }
+
   return {
     userId: profile.userId,
     email: profile.email,
     slug: profile.slug,
     fullName: profile.fullName,
+    isAdmin,
+    approvalStatus,
     mode: "local",
   };
 }
@@ -205,6 +229,8 @@ export async function registerLocalUser(input: {
     statYears: "03+",
     statProjects: "12",
     statFocus: "98",
+    approvalStatus: normalized === ADMIN_EMAIL ? "approved" : "pending",
+    isAdmin: normalized === ADMIN_EMAIL,
     isFeatured: false,
     updatedAt: now,
   });
@@ -235,8 +261,37 @@ export async function registerLocalUser(input: {
     email: normalized,
     slug,
     fullName: input.fullName.trim() || "New Creator",
+    isAdmin: normalized === ADMIN_EMAIL,
+    approvalStatus: normalized === ADMIN_EMAIL ? "approved" : "pending",
     mode: "local",
   };
+}
+
+export async function listLocalAccountsForAdmin() {
+  const db = await readDb();
+  return db.profiles.map((p) => ({
+    userId: p.userId,
+    email: p.email,
+    fullName: p.fullName,
+    headline: p.headline,
+    slug: p.slug,
+    approvalStatus: p.approvalStatus ?? "approved",
+    isAdmin: Boolean(p.isAdmin) || p.email.toLowerCase() === ADMIN_EMAIL,
+    updatedAt: p.updatedAt,
+  }));
+}
+
+export async function setLocalAccountApproval(
+  targetUserId: string,
+  status: "approved" | "rejected" | "pending"
+) {
+  const db = await readDb();
+  const idx = db.profiles.findIndex((p) => p.userId === targetUserId);
+  if (idx === -1) throw new Error("Akun tidak ditemukan.");
+  db.profiles[idx].approvalStatus = status;
+  db.profiles[idx].updatedAt = new Date().toISOString();
+  await writeDb(db);
+  return db.profiles[idx];
 }
 
 export async function getAdminWorkspaceForLocalUser(userId: string) {

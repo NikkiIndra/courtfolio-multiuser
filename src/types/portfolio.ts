@@ -24,6 +24,8 @@ export interface PortfolioProfile {
   socialWebsite: string;
   whatsappNumber?: string;
   cvUrl?: string;
+  approvalStatus: "pending" | "approved" | "rejected";
+  isAdmin: boolean;
   statYears: string;
   statProjects: string;
   statFocus: string;
@@ -66,6 +68,8 @@ export interface AuthUserSession {
   email: string;
   slug: string;
   fullName: string;
+  isAdmin: boolean;
+  approvalStatus: "pending" | "approved" | "rejected";
   mode: "supabase" | "local";
 }
 

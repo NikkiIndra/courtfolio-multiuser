@@ -42,6 +42,8 @@ export const DEFAULT_PROFILES: PortfolioProfile[] = [
       "https://www.figma.com/make/ERnuRzAx6N9rUpCxPDBigp/Design-Portfolio-Gallery?fullscreen=1&t=cTkcPxmgi3ozLvJL-1",
     whatsappNumber: "6287744404493",
     cvUrl: "#pengalaman",
+    approvalStatus: "approved",
+    isAdmin: true,
     statYears: "04+",
     statProjects: "12+",
     statFocus: "3.43",

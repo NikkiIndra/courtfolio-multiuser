@@ -31,6 +31,8 @@ create table if not exists public.profiles (
   stat_years text not null default '06+',
   stat_projects text not null default '34',
   stat_focus text not null default '99.2',
+  approval_status text not null default 'pending' check (approval_status in ('pending', 'approved', 'rejected')),
+  is_admin boolean not null default false,
   is_featured boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -100,8 +102,8 @@ with check (auth.uid() = user_id);
 
 create policy "Users can update only their own profile"
 on public.profiles for update
-using (auth.uid() = user_id)
-with check (auth.uid() = user_id);
+using (auth.uid() = user_id or exists (select 1 from public.profiles p where p.user_id = auth.uid() and p.is_admin = true))
+with check (auth.uid() = user_id or exists (select 1 from public.profiles p where p.user_id = auth.uid() and p.is_admin = true));
 
 create policy "Users can delete only their own profile"
 on public.profiles for delete
