@@ -451,12 +451,92 @@ export async function getAdminWorkspace(tokens: {
   }
 
   const supabase = createServerSupabaseClient(tokens.supabaseAccessToken)!;
-  const { data: profileRow, error: profErr } = await supabase
+  let { data: profileRow } = await supabase
     .from("profiles")
     .select("*")
     .eq("user_id", sessionUser.userId)
-    .single();
-  if (profErr || !profileRow) throw new Error("Profile not found.");
+    .maybeSingle();
+
+  if (!profileRow) {
+    const seed = DEFAULT_PROFILES[0];
+    const baseSlug = sessionUser.isAdmin
+      ? seed.slug
+      : `${slugifyName(sessionUser.fullName)}-${sessionUser.userId.slice(0, 4)}`;
+
+    const insertPayload = sessionUser.isAdmin
+      ? {
+          user_id: sessionUser.userId,
+          slug: baseSlug,
+          email: sessionUser.email,
+          full_name: seed.fullName,
+          brand_mark: seed.brandMark,
+          headline: seed.headline,
+          hero_kicker: seed.heroKicker,
+          hero_title: seed.heroTitle,
+          hero_subtitle: seed.heroSubtitle,
+          bio: seed.bio,
+          location: seed.location,
+          availability_label: seed.availabilityLabel,
+          cta_primary_text: seed.ctaPrimaryText,
+          cta_secondary_text: seed.ctaSecondaryText,
+          hero_video_url: seed.heroVideoUrl,
+          hero_poster_url: seed.heroPosterUrl,
+          accent_color: seed.accentColor,
+          court_blue_color: seed.courtBlueColor,
+          social_github: seed.socialGithub,
+          social_linkedin: seed.socialLinkedin,
+          social_instagram: seed.socialInstagram,
+          social_website: seed.socialWebsite,
+          stat_years: seed.statYears,
+          stat_projects: seed.statProjects,
+          stat_focus: seed.statFocus,
+          is_featured: true,
+          approval_status: "approved",
+          is_admin: true,
+        }
+      : {
+          user_id: sessionUser.userId,
+          slug: baseSlug,
+          email: sessionUser.email,
+          full_name: sessionUser.fullName,
+          brand_mark: sessionUser.fullName.slice(0, 2).toUpperCase() || "CF",
+          headline: "Digital Creator & Developer",
+          approval_status: sessionUser.approvalStatus,
+          is_admin: false,
+        };
+
+    const { data: created, error: createErr } = await supabase
+      .from("profiles")
+      .insert(insertPayload)
+      .select("*")
+      .maybeSingle();
+
+    if (createErr || !created) {
+      // Fallback for older schema without newly added columns
+      const { data: minimalCreated, error: minErr } = await supabase
+        .from("profiles")
+        .insert({
+          user_id: sessionUser.userId,
+          slug: `${baseSlug}-${sessionUser.userId.slice(0, 4)}`,
+          email: sessionUser.email,
+          full_name: sessionUser.isAdmin ? seed.fullName : sessionUser.fullName,
+          brand_mark: sessionUser.isAdmin ? seed.brandMark : "CF",
+          headline: sessionUser.isAdmin ? seed.headline : "Creator",
+        })
+        .select("*")
+        .single();
+      if (minErr || !minimalCreated) {
+        throw new Error(
+          minErr?.message ||
+            createErr?.message ||
+            "Gagal membuat profil awal di Supabase."
+        );
+      }
+      profileRow = minimalCreated;
+    } else {
+      profileRow = created;
+    }
+  }
 
   const { data: projectRows } = await supabase
     .from("projects")
