@@ -18,20 +18,10 @@ import { AuthGate } from "@/components/admin/AuthGate";
 import { ProfileCustomizer } from "@/components/admin/ProfileCustomizer";
 import { ProjectManager } from "@/components/admin/ProjectManager";
 
-interface CreatorItem {
-  slug: string;
-  fullName: string;
-  headline: string;
-  brandMark: string;
-  email: string;
-  userId: string;
-}
-
 export function AdminDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"supabase" | "local">("local");
   const [user, setUser] = useState<AuthUserSession | null>(null);
-  const [creators, setCreators] = useState<CreatorItem[]>([]);
   const [profile, setProfile] = useState<PortfolioProfile | null>(null);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [activeTab, setActiveTab] = useState<"profile" | "projects">("profile");
@@ -43,11 +33,9 @@ export function AdminDashboardClient() {
       const sessionData = (await sessionRes.json()) as {
         user: AuthUserSession | null;
         mode: "supabase" | "local";
-        creators: CreatorItem[];
       };
 
       setMode(sessionData.mode);
-      setCreators(sessionData.creators ?? []);
       setUser(sessionData.user);
 
       if (sessionData.user) {
@@ -80,20 +68,11 @@ export function AdminDashboardClient() {
     await loadSessionAndWorkspace();
   }
 
-  async function handleSwitchUser(userId: string) {
-    await fetch("/api/auth/switch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId }),
-    });
-    await loadSessionAndWorkspace();
-  }
-
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F5F5F5] text-[#1A1A1A]">
         <div className="rounded-xl border border-[#E5E5E5] bg-white px-6 py-4 text-xs font-semibold uppercase tracking-widest">
-          Loading Studio Workspace...
+          Memuat Studio...
         </div>
       </div>
     );
@@ -103,7 +82,6 @@ export function AdminDashboardClient() {
     return (
       <AuthGate
         mode={mode}
-        creators={creators}
         onAuthenticated={loadSessionAndWorkspace}
       />
     );
@@ -111,7 +89,6 @@ export function AdminDashboardClient() {
 
   return (
     <div className="min-h-screen bg-[#F5F5F5] pb-16 text-[#1A1A1A]">
-      {/* Top Studio Bar */}
       <header className="border-b border-[#E5E5E5] bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -125,33 +102,18 @@ export function AdminDashboardClient() {
               <p className="mt-1 flex items-center gap-1.5 text-xs text-[#666666]">
                 <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
                 <span>
-                  {user.email} · Isolated ({mode})
+                  {user.email} · Terisolasi ({mode})
                 </span>
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {mode === "local" && creators.length > 1 && (
-              <select
-                aria-label="Switch active demo creator"
-                value={user.userId}
-                onChange={(e) => handleSwitchUser(e.target.value)}
-                className="cursor-pointer rounded-lg border border-[#D4D4D4] bg-[#F8F8F8] px-3 py-2 text-xs font-semibold text-[#1A1A1A] outline-none"
-              >
-                {creators.map((c) => (
-                  <option key={c.userId} value={c.userId}>
-                    User: {c.fullName}
-                  </option>
-                ))}
-              </select>
-            )}
-
             <Link
-              href={`/u/${profile.slug}`}
+              href={profile.isFeatured ? "/" : `/u/${profile.slug}`}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs font-semibold text-white transition-opacity duration-200 hover:opacity-85"
             >
-              <span>View Public Portfolio</span>
+              <span>Lihat Portofolio</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
 
@@ -161,14 +123,13 @@ export function AdminDashboardClient() {
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4D4D4] bg-white px-3.5 py-2 text-xs font-semibold text-[#1A1A1A] transition-colors duration-200 hover:border-[#1A1A1A]"
             >
               <LogOut className="h-4 w-4" />
-              <span>Sign Out</span>
+              <span>Keluar</span>
             </button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Tabs */}
         <div className="mb-6 flex flex-wrap gap-2.5">
           <button
             type="button"
@@ -180,7 +141,7 @@ export function AdminDashboardClient() {
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" />
-            <span>Profile &amp; Hero Settings</span>
+            <span>Profil &amp; Pengaturan Hero</span>
           </button>
 
           <button
@@ -193,7 +154,7 @@ export function AdminDashboardClient() {
             }`}
           >
             <FolderKanban className="h-4 w-4" />
-            <span>Projects CRUD ({projects.length})</span>
+            <span>Karya / Proyek ({projects.length})</span>
           </button>
         </div>
 

@@ -10,8 +10,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface HorizontalShowcaseProps {
   projects: PortfolioProject[];
-  accentColor: string;
-  courtBlueColor: string;
 }
 
 export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
@@ -48,25 +46,26 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
 
   return (
     <section
-      id="highlights"
+      id="karya"
       ref={sectionRef}
-      className="bg-[#F5F5F5] py-16 sm:py-20"
+      className="border-t border-[#E5E5E5] bg-[#F5F5F5] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#737373]">
-            Highlights
+            Karya &amp; Studi Kasus
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-[#1A1A1A] sm:text-4xl">
-            See the highlights
+            Proyek terkurasi dengan konteks,
             <br />
-            of this portfolio.
+            peran, proses &amp; dampak.
           </h2>
         </div>
 
         {projects.length === 0 ? (
           <div className="rounded-2xl border border-[#E5E5E5] bg-white p-8 text-center text-[#525252]">
-            No published projects yet. Open the Admin Studio to add works.
+            Belum ada karya yang dipublikasikan. Silakan login untuk menambah
+            proyek.
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -76,7 +75,6 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
                 className="highlight-card group flex flex-col justify-between overflow-hidden rounded-xl border border-[#E5E5E5] bg-white transition-shadow duration-200 hover:shadow-xl"
               >
                 <div>
-                  {/* Dark Thumbnail Frame */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111827]">
                     <img
                       src={project.imageUrl || "/media/project-court-1.svg"}
@@ -98,7 +96,7 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
                       {project.title}
                     </h3>
 
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#525252]">
+                    <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-[#525252]">
                       {project.summary}
                     </p>
                   </div>
@@ -106,16 +104,16 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
 
                 <div className="flex items-center justify-between border-t border-[#F0F0F0] px-4 py-3">
                   <span className="text-[11px] font-semibold text-[#1A1A1A]">
-                    {project.metricsHighlight || "Case Study"}
+                    {project.metricsHighlight || "Studi Kasus"}
                   </span>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 print:hidden">
                     {project.repoUrl && (
                       <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={`View ${project.title} repository`}
+                        aria-label={`Lihat repositori ${project.title}`}
                         className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[#E5E5E5] text-[#525252] transition-colors duration-150 hover:border-[#1A1A1A] hover:text-[#1A1A1A]"
                       >
                         <FolderGit2 className="h-3.5 w-3.5" />
@@ -126,7 +124,7 @@ export function HorizontalShowcase({ projects }: HorizontalShowcaseProps) {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={`Visit ${project.title}`}
+                        aria-label={`Buka hasil ${project.title}`}
                         className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-[#1A1A1A] text-white transition-opacity duration-150 hover:opacity-85"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />

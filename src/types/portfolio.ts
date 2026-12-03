@@ -22,6 +22,8 @@ export interface PortfolioProfile {
   socialLinkedin: string;
   socialInstagram: string;
   socialWebsite: string;
+  whatsappNumber?: string;
+  cvUrl?: string;
   statYears: string;
   statProjects: string;
   statFocus: string;
@@ -50,12 +52,6 @@ export interface PortfolioProject {
 export interface PublicPortfolioBundle {
   profile: PortfolioProfile;
   projects: PortfolioProject[];
-  availableCreators: Array<{
-    slug: string;
-    fullName: string;
-    headline: string;
-    brandMark: string;
-  }>;
 }
 
 export interface LocalAccountRecord {

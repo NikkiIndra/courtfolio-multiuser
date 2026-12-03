@@ -2,27 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, ShieldCheck, UserPlus, Users } from "lucide-react";
-
-interface CreatorOption {
-  slug: string;
-  fullName: string;
-  headline: string;
-  brandMark: string;
-  email: string;
-  userId: string;
-}
+import { ArrowLeft, KeyRound, ShieldCheck, UserPlus } from "lucide-react";
 
 interface AuthGateProps {
   mode: "supabase" | "local";
-  creators: CreatorOption[];
   onAuthenticated: () => Promise<void>;
 }
 
-export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
+export function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
   const [tab, setTab] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("alex@courtfelio.dev");
-  const [password, setPassword] = useState("demo1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [headline, setHeadline] = useState("");
   const [error, setError] = useState("");
@@ -47,30 +37,11 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        throw new Error(data.error || "Authentication failed.");
+        throw new Error(data.error || "Autentikasi gagal.");
       }
       await onAuthenticated();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleQuickSwitch(userId: string) {
-    setError("");
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/auth/switch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
-      });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error || "Switch failed.");
-      await onAuthenticated();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Switch failed.");
+      setError(err instanceof Error ? err.message : "Autentikasi gagal.");
     } finally {
       setSubmitting(false);
     }
@@ -78,14 +49,14 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
 
   return (
     <div className="min-h-screen bg-[#F5F5F5] px-4 py-10 text-[#1A1A1A] sm:px-6">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-4xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/"
             className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#D4D4D4] bg-white px-4 py-2 text-xs font-semibold text-[#1A1A1A] transition-colors duration-200 hover:border-[#1A1A1A]"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Showcase</span>
+            <span>Kembali ke Portofolio</span>
           </Link>
 
           <span className="inline-flex items-center gap-2 rounded-full border border-[#E5E5E5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1A1A1A]">
@@ -93,59 +64,24 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
             <span>
               {mode === "supabase"
                 ? "Supabase Auth + RLS"
-                : "Local Multi-User Mode"}
+                : "Private Multi-User Mode"}
             </span>
           </span>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#737373]">
-              Editorial Admin Studio
+              Portfolio Admin Studio
             </p>
-            <h1 className="mt-3 font-display text-4xl font-bold uppercase leading-[0.98] text-[#1A1A1A] sm:text-5xl">
-              ISOLATED MULTI-USER WORKSPACE.
+            <h1 className="mt-3 font-display text-4xl font-bold uppercase leading-[0.98] text-[#1A1A1A]">
+              AKSES PRIVAT PENGELOLAAN KONTEN.
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-[#525252] sm:text-base">
-              Sign in or create a new account to edit your own portfolio hero,
-              bio, video settings, and project highlights without affecting
-              anyone else.
+            <p className="mt-4 text-sm leading-relaxed text-[#525252]">
+              Masuk dengan akun Anda untuk mengelola profil, riwayat karya, dan
+              pengaturan portofolio, atau buat akun baru yang terisolasi untuk
+              portofolio Anda sendiri.
             </p>
-
-            {mode === "local" && creators.length > 0 && (
-              <div className="mt-8 rounded-2xl border border-[#E5E5E5] bg-white p-5 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#1A1A1A]">
-                  <Users className="h-4 w-4 text-[#525252]" />
-                  <span>Instant Demo Account Switcher</span>
-                </div>
-                <p className="mt-1.5 text-xs text-[#666666]">
-                  Demo password: <code className="text-[#1A1A1A]">demo1234</code>
-                </p>
-                <div className="mt-4 space-y-2">
-                  {creators.map((creator) => (
-                    <button
-                      key={creator.userId}
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => handleQuickSwitch(creator.userId)}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#E5E5E5] bg-[#F8F8F8] px-3.5 py-2.5 text-left transition-colors duration-200 hover:border-[#1A1A1A] hover:bg-white"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#1A1A1A]">
-                          {creator.fullName}
-                        </p>
-                        <p className="truncate text-xs text-[#666666]">
-                          {creator.email} — /u/{creator.slug}
-                        </p>
-                      </div>
-                      <span className="ml-3 shrink-0 rounded-lg bg-[#1A1A1A] px-2.5 py-1 text-[11px] font-semibold text-white">
-                        Enter
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="lg:col-span-7">
@@ -161,7 +97,7 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
                   }`}
                 >
                   <KeyRound className="h-4 w-4" />
-                  <span>Sign In</span>
+                  <span>Masuk</span>
                 </button>
                 <button
                   type="button"
@@ -173,7 +109,7 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
                   }`}
                 >
                   <UserPlus className="h-4 w-4" />
-                  <span>New Creator Account</span>
+                  <span>Buat Akun Baru</span>
                 </button>
               </div>
 
@@ -182,27 +118,27 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
                   <>
                     <div>
                       <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Full Name
+                        Nama Lengkap
                       </label>
                       <input
                         type="text"
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="e.g. Raka Pratama"
-                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0B3B8C]"
+                        placeholder="Nama lengkap Anda"
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1A1A1A]"
                       />
                     </div>
                     <div>
                       <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Role / Headline
+                        Peran / Bidang Utama
                       </label>
                       <input
                         type="text"
                         value={headline}
                         onChange={(e) => setHeadline(e.target.value)}
-                        placeholder="e.g. Full-Stack UI Engineer"
-                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0B3B8C]"
+                        placeholder="mis. IT Support & UI/UX Designer"
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1A1A1A]"
                       />
                     </div>
                   </>
@@ -210,15 +146,15 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Email Address
+                    Email
                   </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="creator@example.com"
-                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0B3B8C]"
+                    placeholder="nama@email.com"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1A1A1A]"
                   />
                 </div>
 
@@ -232,8 +168,8 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0B3B8C]"
+                    placeholder="Minimal 6 karakter"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1A1A1A]"
                   />
                 </div>
 
@@ -249,10 +185,10 @@ export function AuthGate({ mode, creators, onAuthenticated }: AuthGateProps) {
                   className="w-full cursor-pointer rounded-xl bg-[#1A1A1A] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-opacity duration-200 hover:opacity-90 disabled:opacity-60"
                 >
                   {submitting
-                    ? "Authenticating..."
+                    ? "Memproses..."
                     : tab === "login"
-                    ? "Enter Admin Studio"
-                    : "Create Isolated Portfolio"}
+                    ? "Masuk ke Studio"
+                    : "Daftar & Buat Portofolio"}
                 </button>
               </form>
             </div>

@@ -52,7 +52,9 @@ function mapDbProfile(row: Record<string, unknown>): PortfolioProfile {
     socialLinkedin: String(row.social_linkedin ?? ""),
     socialInstagram: String(row.social_instagram ?? ""),
     socialWebsite: String(row.social_website ?? ""),
-    statYears: String(row.stat_years ?? "05+"),
+    whatsappNumber: String(row.whatsapp_number ?? "6287744404493"),
+    cvUrl: String(row.cv_url ?? "#pengalaman"),
+    statYears: String(row.stat_years ?? "04+"),
     statProjects: String(row.stat_projects ?? "12"),
     statFocus: String(row.stat_focus ?? "99"),
     isFeatured: Boolean(row.is_featured),
@@ -155,12 +157,6 @@ export async function getPublicPortfolio(
     projects: (projectsData ?? []).map((r) =>
       mapDbProject(r as Record<string, unknown>)
     ),
-    availableCreators: profiles.map((p) => ({
-      slug: p.slug,
-      fullName: p.fullName,
-      headline: p.headline,
-      brandMark: p.brandMark,
-    })),
   };
 }
 

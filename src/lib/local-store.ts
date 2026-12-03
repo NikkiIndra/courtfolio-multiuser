@@ -96,12 +96,6 @@ export async function getLocalPortfolioBySlug(slug?: string) {
   return {
     profile,
     projects,
-    availableCreators: db.profiles.map((p) => ({
-      slug: p.slug,
-      fullName: p.fullName,
-      headline: p.headline,
-      brandMark: p.brandMark,
-    })),
   };
 }
 
