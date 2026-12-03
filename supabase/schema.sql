@@ -86,7 +86,11 @@ create trigger trg_projects_updated_at
 before update on public.projects
 for each row execute function public.set_updated_at();
 
--- 4. Row Level Security (Multi-User Isolation)
+-- 4. Table Privileges & Row Level Security (Multi-User Isolation)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.projects to anon, authenticated;
+grant insert, update, delete on public.profiles, public.projects to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.projects enable row level security;
 
